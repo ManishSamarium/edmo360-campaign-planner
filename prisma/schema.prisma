@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MARKETING
+  ADVISOR
+}
+
+enum Stage {
+  DRAFT
+  RECOMMENDATIONS_READY
+  PLAN_APPROVED
+  ASSETS_IN_REVIEW
+  READY_TO_LAUNCH
+  LAUNCHED
+}
+
+enum Status {
+  DRAFT
+  APPROVED
+}
+
+model User {
+  id       String     @id @default(cuid())
+  email    String     @unique
+  hash     String
+  role     Role
+  sessions Session[]
+  logs     AuditLog[]
+}
+
+model Session {
+  digest  String   @id
+  expires DateTime
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+
+  @@index([expires])
+}
+
+model Campaign {
+  id        String           @id @default(cuid())
+  brief     Json
+  stage     Stage            @default(DRAFT)
+  version   Int              @default(1)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  plan      Recommendation[]
+  assets    Asset[]
+  logs      AuditLog[]
+  launch    Launch?
+
+  @@index([updatedAt])
+}
+
+model Recommendation {
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  channel    String
+  audience   String
+  reason     String
+  budget     Int
+  cost       Int
+  selected   Boolean
+
+  @@id([campaignId, channel])
+}
+
+model Asset {
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  name       String
+  content    Json
+  status     Status   @default(DRAFT)
+  revision   Int      @default(0)
+
+  @@id([campaignId, name])
+}
+
+model Launch {
+  id         String   @id @default(uuid())
+  campaignId String   @unique
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  createdAt  DateTime @default(now())
+  budget     Int
+  estimate   Int
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  email      String
+  role       Role
+  action     String
+  target     String
+  detail     String
+  createdAt  DateTime @default(now())
+
+  @@index([campaignId, createdAt])
+}

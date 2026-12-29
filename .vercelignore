@@ -1,0 +1,9 @@
+.pg
+.pdf-tools
+.env*
+test-results
+docs
+*.log
+.git
+node_modules
+.next

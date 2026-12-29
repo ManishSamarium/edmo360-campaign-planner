@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+.pdf-tools/
+.pg/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+coverage/
+.vercel/
+*.log
+generated/
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Local planning and interview notes
+IMPLEMENTATION_PLAN.md
+ENGINEERING_AUDIT.md
