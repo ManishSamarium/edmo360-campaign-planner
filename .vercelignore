@@ -6,7 +6,8 @@ docs
 *.log
 .git
 node_modules
-.nextgenerated/
+.next
+generated/
 coverage/
 playwright-report/
 *.tsbuildinfo
