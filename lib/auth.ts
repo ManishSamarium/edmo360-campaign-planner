@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, createHash } from "node:crypto";
 import { compare } from "bcryptjs";
 import { z } from "zod";
+import { canPlan, isDemoAccount } from "./accounts";
 import { db } from "./db";
 import { Failure } from "./failure";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -13,7 +14,7 @@ export async function authorize(r: NextRequest) {
   });
   if (!session || session.expires <= new Date())
     throw new Failure("Sign in to continue", 401);
-  if (session.user.role !== "MARKETING")
+  if (!canPlan(session.user))
     throw new Failure("Only Marketing can access the planner.", 403);
   return { ...session.user, digest: session.digest };
 }
@@ -34,7 +35,7 @@ export async function login(body: unknown) {
     })
     .parse(body);
   const user = await db.user.findUnique({ where: { email } });
-  if (!user || !(await compare(password, user.hash)))
+  if (!user || !isDemoAccount(user) || !(await compare(password, user.hash)))
     throw new Failure("Invalid email or password", 401);
   const value = randomBytes(32).toString("hex"),
     expires = new Date(Date.now() + 8 * 3600000);

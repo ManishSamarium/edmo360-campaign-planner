@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Prisma, type Stage, type Role } from "@prisma/client";
+import { canPlan } from "./accounts";
 import { db } from "./db";
 import {
   brief,
@@ -60,8 +61,7 @@ export const list = () =>
   );
 type Actor = { digest: string; id: string; email: string; role: Role };
 export async function perform(user: Actor, input: unknown) {
-  if (user.role !== "MARKETING")
-    throw new Failure("Marketing access required", 403);
+  if (!canPlan(user)) throw new Failure("Marketing access required", 403);
   const cmd = command.parse(input);
   const generator = await provider(cmd);
   return db.$transaction(
@@ -71,8 +71,7 @@ export async function perform(user: Actor, input: unknown) {
         { role: Role; email: string }[]
       >`SELECT u.role,u.email FROM "User" u JOIN "Session" s ON s."userId"=u.id WHERE s.digest=${user.digest} AND u.id=${user.id} AND s.expires > clock_timestamp() AT TIME ZONE 'UTC' FOR SHARE OF u,s`;
       if (!actor.length) throw new Failure("Session expired", 401);
-      if (actor[0].role !== "MARKETING")
-        throw new Failure("Access denied", 403);
+      if (!canPlan(actor[0])) throw new Failure("Access denied", 403);
       // Lock before loading relations. Rejections append only an audit entry.
       if (cmd.action !== "create")
         await tx.$queryRaw`SELECT id FROM "Campaign" WHERE id=${cmd.id} FOR UPDATE`;

@@ -11,7 +11,7 @@ Connected University’s marketing team can turn an event brief into a funded ch
 | marketing@example.edu | Preview-Marketing-360 | Full planner |
 | advisor@example.edu | Preview-Advisor-360 | Access denied |
 
-Choose the Marketing account to try the complete workflow or the Advisor account to check access denial. These credentials are public for this shared assignment demo. Use fictional data only. Other reviewers can see changes. Launches are simulated and never send emails or publish advertisements.
+Only these two email and role pairs can sign in. There is no public registration or role assignment. Choose the Marketing account to try the complete workflow or the Advisor account to check access denial. These credentials are public for this shared assignment demo. Use fictional data only. Other reviewers can see changes. Launches are simulated and never send emails or publish advertisements.
 
 ## Run locally
 

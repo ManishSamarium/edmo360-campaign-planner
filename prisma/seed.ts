@@ -1,8 +1,9 @@
+import { accounts } from "../lib/accounts";
 import { db } from "../lib/db";
 import { hash } from "bcryptjs";
 async function seed() {
   for (const role of ["MARKETING", "ADVISOR"] as const) {
-    const email = role.toLowerCase() + "@example.edu";
+    const email = accounts[role];
     const password = process.env[role + "_PASSWORD"];
     if (!password || password.length < 12 || Buffer.byteLength(password) > 72)
       throw Error("Set demo passwords (12+ characters, up to 72 UTF-8 bytes)");

@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { NextRequest } from "next/server";
 import { beforeAll, it, expect, afterAll } from "vitest";
+import { randomUUID, createHash } from "node:crypto";
+import { canPlan, isDemoAccount } from "../lib/accounts";
 import { GET, POST } from "../app/api/route";
 import { db } from "../lib/db";
 import type { Campaign } from "../lib/domain";
@@ -31,6 +33,83 @@ beforeAll(async () => {
 }, 20000);
 afterAll(async () => {
   await db.$disconnect();
+});
+it("rejects an additional database account at login and on existing sessions", async () => {
+  const email = randomUUID() + "@example.edu";
+  const token = randomUUID();
+  const hash = (
+    await db.user.findUniqueOrThrow({
+      where: { email: "marketing@example.edu" },
+    })
+  ).hash;
+  const user = await db.user.create({
+    data: {
+      email,
+      hash,
+      role: "MARKETING",
+      sessions: {
+        create: {
+          digest: createHash("sha256").update(token).digest("hex"),
+          expires: new Date(Date.now() + 60000),
+        },
+      },
+    },
+  });
+  try {
+    const r = await call(
+      "",
+      { email, password: process.env.MARKETING_PASSWORD },
+      "?auth=login",
+    );
+    expect(r.status).toBe(401);
+    expect(r.headers.has("set-cookie")).toBe(false);
+    expect((await call("session=" + token)).status).toBe(403);
+    expect(
+      (await call("session=" + token, { action: "recommend" })).status,
+    ).toBe(403);
+  } finally {
+    await db.session.deleteMany({ where: { userId: user.id } });
+    await db.user.delete({ where: { id: user.id } });
+  }
+});
+it("requires the correct identity and role together", () => {
+  expect(canPlan({ email: "advisor@example.edu", role: "MARKETING" })).toBe(
+    false,
+  );
+  expect(
+    isDemoAccount({ email: "marketing@example.edu", role: "ADVISOR" }),
+  ).toBe(false);
+});
+it("prevents login payloads from assigning roles", async () => {
+  const result = await call(
+    "",
+    {
+      email: "advisor@example.edu",
+      password: process.env.ADVISOR_PASSWORD,
+      role: "MARKETING",
+    },
+    "?auth=login",
+  );
+  expect(result.status).toBe(400);
+  expect(result.headers.has("set-cookie")).toBe(false);
+});
+it("exposes no registration or role assignment commands", async () => {
+  const body = {
+    action: "register",
+    email: "new@example.edu",
+    role: "MARKETING",
+  };
+  expect((await call("", body, "?auth=register")).status).toBe(401);
+  expect((await call(marketing, body, "?auth=register")).status).toBe(400);
+  expect(
+    (
+      await call(marketing, {
+        action: "assign role",
+        email: "advisor@example.edu",
+        role: "MARKETING",
+      })
+    ).status,
+  ).toBe(400);
 });
 it("marketing reads planner", async () =>
   expect((await call(marketing)).status).toBe(200));
