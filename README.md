@@ -118,7 +118,3 @@ The [live demo](https://edmo360-campaign-planner-ten.vercel.app) runs the Next.j
 
 Saved drafts require complete valid briefs. Calendar validation permits past dates and does not resolve daylight-saving gaps. Unsaved allocations and edits live in the browser. The single-institution dashboard loads all campaigns and logs together. Before wider use add pagination, sign-in throttling, session cleanup, institutional SSO and independent review policies. Keep the simulation isolated from live marketing accounts.
 
-## AI disclosure
-
-OpenAI Codex read the assignment, designed the workflow, wrote application code, migrations, tests and documentation, and ran local and hosted verification. The optional runtime provider is separate from this development assistance. Review the transaction in lib/workflow.ts and the API tests before presenting the design.
-See the [verification report](VERIFICATION.md) for coverage and remaining limitations.
