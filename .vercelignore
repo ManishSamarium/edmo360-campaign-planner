@@ -6,4 +6,11 @@ docs
 *.log
 .git
 node_modules
-.next
+.nextgenerated/
+coverage/
+playwright-report/
+*.tsbuildinfo
+*.pem
+*.key
+ENGINEERING_AUDIT.md
+IMPLEMENTATION_PLAN.md

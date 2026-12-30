@@ -4,6 +4,15 @@ Connected University’s marketing team can turn an event brief into a funded ch
 
 [Dashboard](docs/dashboard.png) | [Asset review](docs/review.png) | [Desktop plan](docs/plan.png) | [Mobile plan](docs/mobile.png)
 
+## [Open the live application](https://edmo360-campaign-planner-ten.vercel.app)
+
+| Demo account | Demo password | Expected access |
+| --- | --- | --- |
+| marketing@example.edu | Preview-Marketing-360 | Full planner |
+| advisor@example.edu | Preview-Advisor-360 | Access denied |
+
+Choose the Marketing account to try the complete workflow or the Advisor account to check access denial. These credentials are public for this shared assignment demo. Use fictional data only. Other reviewers can see changes. Launches are simulated and never send emails or publish advertisements.
+
 ## Run locally
 
 Use Node 22.21+, npm and Docker Compose. Run from the project root in PowerShell.
@@ -18,12 +27,7 @@ npm run dev
 
 Open http://localhost:3000. The second command generates a private local password and fills DATABASE_URL and POSTGRES_PASSWORD in .env. It refuses to overwrite an existing file. Keep that file for the lifetime of your local database. Without Docker, replace step three with `node local.mjs` in another terminal and run `node prisma/local-db.mjs` once before setup. This launches PostgreSQL on loopback port 55432 with data in .pg. Only run one database option at a time. The embedded binary is a development convenience. Use managed PostgreSQL for hosting.
 
-| Demo account | Public local password | Expected access |
-| --- | --- | --- |
-| marketing@example.edu | Preview-Marketing-360 | Full planner |
-| advisor@example.edu | Preview-Advisor-360 | Access denied |
-
-Use fictional data only. These credentials are intentionally public. Set unique MARKETING_PASSWORD and ADVISOR_PASSWORD values before hosting, share them privately with reviewers and run setup against the target database. Setup generates Prisma Client, applies migrations and upserts bcrypt hashes. DATABASE_URL is the PostgreSQL connection string. Keep .env private. Optional GROQ_API_KEY and GROQ_MODEL enable server-side generation together.
+For any private installation, set unique MARKETING_PASSWORD and ADVISOR_PASSWORD values before running setup. Setup generates Prisma Client, applies migrations and upserts bcrypt hashes. DATABASE_URL is the PostgreSQL connection string. Keep .env private. Optional GROQ_API_KEY and GROQ_MODEL enable server-side generation together.
 
 ## Five-minute review
 
@@ -103,11 +107,12 @@ Playwright starts the production server on port 3181. The CI workflow provisions
 
 ## Vercel and Neon
 
-Publication is pending owner approval. No live URL has been verified.
+The [live demo](https://edmo360-campaign-planner-ten.vercel.app) runs the Next.js frontend and API together on Vercel Hobby with Node.js 22. Neon Free PostgreSQL persists campaigns, sessions, approvals and audit history. The demo uses TemplateGenerator without a paid AI service.
 
-1. Provision a dedicated Neon database. Set DATABASE_URL to its direct TLS connection for migration and seeding. Set the two private demo passwords locally and run npm run setup.
-2. After authorization, import the repository into Vercel with the Next.js preset. Configure a pooled TLS DATABASE_URL for runtime. Use separate preview and production databases. Seed passwords are unnecessary at runtime. Add optional Groq variables only when desired.
-3. Build with npm run build. Migrate separately before releases. Verify both roles, reload, launch and audit history over HTTPS before sharing a URL.
+1. Create a Vercel Next.js project with Node.js 22, npm ci and npm run build. Connect a dedicated Neon database to production. Keep preview data separate.
+2. Use the direct TLS URL as DATABASE_URL for the initial npm run setup with the two demo passwords supplied through the environment. On Vercel, the Neon integration provides DATABASE_URL_UNPOOLED for that step. Reseeding revokes existing sessions.
+3. Use the pooled DATABASE_URL at runtime. Seed passwords are unnecessary at runtime. For later schema changes run npx prisma migrate deploy against the direct connection before deploying.
+4. This release used the Vercel CLI from a clean export of main. GitHub pushes run CI. For subsequent releases run vercel deploy --prod from the linked project or connect the repository in Vercel for automatic deployments.
 
 ## Scope and next steps
 
@@ -115,5 +120,5 @@ Saved drafts require complete valid briefs. Calendar validation permits past dat
 
 ## AI disclosure
 
-OpenAI Codex read the assignment, designed the workflow, wrote application code, migrations, tests and documentation, and ran local verification. The optional runtime provider is separate from this development assistance. Review the transaction in lib/workflow.ts and the API tests before presenting the design.
+OpenAI Codex read the assignment, designed the workflow, wrote application code, migrations, tests and documentation, and ran local and hosted verification. The optional runtime provider is separate from this development assistance. Review the transaction in lib/workflow.ts and the API tests before presenting the design.
 See the [verification report](VERIFICATION.md) for coverage and remaining limitations.
